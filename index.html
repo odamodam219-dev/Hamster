@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamster Kombat</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;800&display=swap');
+
+  :root {
+    --gold: #FFD700;
+    --gold-dark: #B8860B;
+    --orange: #FF6B00;
+    --bg-dark: #0a0a0f;
+    --bg-mid: #12121e;
+    --bg-card: #1a1a2e;
+    --accent: #FF4500;
+    --glow: rgba(255,215,0,0.4);
+    --text: #F0E6CC;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    font-family: 'Exo 2', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(255,107,0,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,215,0,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(10,10,20,1) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Header */
+  .header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,215,0,0.15);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+  }
+
+  .level-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .level-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-dark);
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  .level-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 20px var(--glow);
+  }
+
+  .energy-bar-wrap {
+    flex: 1;
+    margin: 0 16px;
+  }
+
+  .energy-label {
+    font-size: 10px;
+    color: rgba(240,230,204,0.5);
+    margin-bottom: 4px;
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .energy-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255,215,0,0.1);
+  }
+
+  .energy-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--gold));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 8px var(--glow);
+  }
+
+  .energy-text {
+    text-align: center;
+    font-size: 11px;
+    color: var(--gold);
+    margin-top: 3px;
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  /* Coin display */
+  .coin-display {
+    text-align: center;
+  }
+
+  .coin-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: rgba(240,230,204,0.4);
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  .coin-amount {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 30px var(--glow), 0 0 60px rgba(255,215,0,0.2);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .coin-per-tap {
+    font-size: 12px;
+    color: rgba(255,165,0,0.7);
+    margin-top: 4px;
+  }
+
+  /* Hamster button */
+  .hamster-arena {
+    position: relative;
+    width: 280px;
+    height: 280px;
+  }
+
+  .arena-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255,215,0,0.15);
+    animation: ring-pulse 3s ease-in-out infinite;
+  }
+
+  .arena-ring:nth-child(2) {
+    inset: 10px;
+    border-color: rgba(255,107,0,0.1);
+    animation-delay: 1s;
+  }
+
+  @keyframes ring-pulse {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.02); }
+  }
+
+  .hamster-btn {
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: radial-gradient(circle at 35% 35%, #f5a623, #c47c0f 50%, #7a4a06 100%);
+    box-shadow: 
+      0 0 40px rgba(255,165,0,0.3),
+      0 0 80px rgba(255,100,0,0.15),
+      inset 0 -10px 30px rgba(0,0,0,0.4),
+      inset 0 10px 20px rgba(255,255,255,0.15);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hamster-btn:active {
+    transform: scale(0.93);
+    box-shadow: 
+      0 0 20px rgba(255,165,0,0.2),
+      0 0 40px rgba(255,100,0,0.1),
+      inset 0 -5px 20px rgba(0,0,0,0.5),
+      inset 0 5px 10px rgba(255,255,255,0.1);
+  }
+
+  .hamster-face {
+    font-size: 100px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    transition: transform 0.08s ease;
+    pointer-events: none;
+  }
+
+  .hamster-btn:active .hamster-face {
+    transform: scale(0.9) translateY(4px);
+  }
+
+  /* Click particles */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 0 10px var(--glow);
+    animation: float-up 0.9s ease-out forwards;
+    z-index: 100;
+  }
+
+  @keyframes float-up {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) scale(0.5); }
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,215,0,0.1);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+    transition: border-color 0.3s;
+  }
+
+  .stat-card:hover {
+    border-color: rgba(255,215,0,0.3);
+  }
+
+  .stat-icon { font-size: 20px; }
+  .stat-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(240,230,204,0.4);
+    margin: 4px 0 2px;
+    font-family: 'Orbitron', sans-serif;
+  }
+  .stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* Upgrades */
+  .section-title {
+    width: 100%;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,215,0,0.5);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::before, .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,215,0,0.2));
+  }
+
+  .section-title::after {
+    background: linear-gradient(90deg, rgba(255,215,0,0.2), transparent);
+  }
+
+  .upgrades-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .upgrade-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,215,0,0.1);
+    border-radius: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upgrade-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,215,0,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .upgrade-card:hover::before { opacity: 1; }
+  .upgrade-card:hover {
+    border-color: rgba(255,215,0,0.3);
+    transform: translateY(-2px);
+  }
+
+  .upgrade-card.cannot-afford {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .upgrade-card:hover:not(.cannot-afford) {
+    box-shadow: 0 4px 20px rgba(255,165,0,0.15);
+  }
+
+  .upg-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .upg-icon { font-size: 24px; }
+
+  .upg-level {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    color: var(--gold-dark);
+    background: rgba(255,215,0,0.1);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .upg-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .upg-desc {
+    font-size: 10px;
+    color: rgba(240,230,204,0.4);
+    margin-bottom: 8px;
+  }
+
+  .upg-cost {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  /* Prestige button */
+  .prestige-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #1a0a00, #2d1400);
+    border: 1px solid rgba(255,69,0,0.3);
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .prestige-btn:hover {
+    background: linear-gradient(135deg, #2d1400, #4a2000);
+    border-color: rgba(255,69,0,0.6);
+    box-shadow: 0 0 20px rgba(255,69,0,0.2);
+  }
+
+  .prestige-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-60px);
+    background: var(--bg-card);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    color: var(--gold);
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Shine effect on click */
+  .shine {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 70%);
+    pointer-events: none;
+    animation: shine-out 0.4s ease-out forwards;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  @keyframes shine-out {
+    0% { opacity: 0.8; transform: translate(-50%, -50%) scale(0.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(3); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="level-badge">
+      <span class="level-label">Level</span>
+      <span class="level-value" id="level">1</span>
+    </div>
+
+    <div class="energy-bar-wrap">
+      <div class="energy-label">⚡ Energy</div>
+      <div class="energy-bar">
+        <div class="energy-fill" id="energyFill" style="width:100%"></div>
+      </div>
+      <div class="energy-text" id="energyText">500 / 500</div>
+    </div>
+
+    <div class="level-badge">
+      <span class="level-label">Prestige</span>
+      <span class="level-value" id="prestige">0</span>
+    </div>
+  </div>
+
+  <!-- Coin display -->
+  <div class="coin-display">
+    <div class="coin-label">🪙 Coins</div>
+    <div class="coin-amount" id="coins">0</div>
+    <div class="coin-per-tap" id="perTap">+1 per tap</div>
+  </div>
+
+  <!-- Hamster -->
+  <div class="hamster-arena">
+    <div class="arena-ring"></div>
+    <div class="arena-ring"></div>
+    <button class="hamster-btn" id="hamsterBtn" onclick="handleClick(event)">
+      <span class="hamster-face">🐹</span>
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">👆</div>
+      <div class="stat-label">Total Taps</div>
+      <div class="stat-value" id="totalTaps">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-label">Per Tap</div>
+      <div class="stat-value" id="statPerTap">1</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔋</div>
+      <div class="stat-label">Max Energy</div>
+      <div class="stat-value" id="statMaxEnergy">500</div>
+    </div>
+  </div>
+
+  <!-- Upgrades -->
+  <div class="section-title">Upgrades</div>
+
+  <div class="upgrades-grid" id="upgradesGrid"></div>
+
+  <!-- Prestige -->
+  <button class="prestige-btn" id="prestigeBtn" onclick="prestige()" disabled>
+    🔥 PRESTIGE
+    <span id="prestigeReq" style="font-size:10px; opacity:0.7">(1M coins needed)</span>
+  </button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let state = {
+  coins: 0,
+  totalTaps: 0,
+  tapPower: 1,
+  energy: 500,
+  maxEnergy: 500,
+  energyRegen: 1,
+  prestige: 0,
+  level: 1,
+  upgrades: {
+    tapPower: 0,
+    energy: 0,
+    regen: 0,
+    multiplier: 0
+  }
+};
+
+const UPGRADES = [
+  {
+    id: 'tapPower',
+    icon: '⚔️',
+    name: 'Kuch',
+    desc: 'Har tapga +2 coin',
+    baseCost: 50,
+    effect: () => { state.tapPower += 2; }
+  },
+  {
+    id: 'energy',
+    icon: '🔋',
+    name: 'Energiya',
+    desc: 'Max +100 energiya',
+    baseCost: 100,
+    effect: () => { state.maxEnergy += 100; state.energy = Math.min(state.energy, state.maxEnergy); }
+  },
+  {
+    id: 'regen',
+    icon: '⚡',
+    name: 'Regeneratsiya',
+    desc: 'Energiya tezligi +1',
+    baseCost: 150,
+    effect: () => { state.energyRegen += 1; }
+  },
+  {
+    id: 'multiplier',
+    icon: '💎',
+    name: 'Multiplayer',
+    desc: 'Tap kuchi x1.5',
+    baseCost: 500,
+    effect: () => { state.tapPower = Math.floor(state.tapPower * 1.5); }
+  }
+];
+
+function getUpgradeCost(upg) {
+  const level = state.upgrades[upg.id];
+  return Math.floor(upg.baseCost * Math.pow(1.8, level));
+}
+
+function formatNum(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return Math.floor(n).toString();
+}
+
+function handleClick(e) {
+  if (state.energy <= 0) {
+    showToast('⚡ Energiya tugadi!');
+    return;
+  }
+
+  const cost = Math.min(1, state.energy);
+  state.energy = Math.max(0, state.energy - cost);
+  
+  const earned = state.tapPower * (1 + state.prestige * 0.5);
+  state.coins += earned;
+  state.totalTaps++;
+
+  updateLevel();
+  spawnParticle(e, '+' + formatNum(earned));
+  spawnShine(e);
+  updateUI();
+}
+
+function spawnParticle(e, text) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = text;
+  
+  const rect = e.currentTarget ? e.currentTarget.getBoundingClientRect() : { left: 200, top: 300, width: 240, height: 240 };
+  const x = rect.left + rect.width/2 + (Math.random()-0.5)*80;
+  const y = rect.top + rect.height/2 + (Math.random()-0.5)*60;
+  
+  p.style.left = x + 'px';
+  p.style.top = y + 'px';
+  p.style.fontSize = (14 + Math.random()*8) + 'px';
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 900);
+}
+
+function spawnShine(e) {
+  const btn = document.getElementById('hamsterBtn');
+  const rect = btn.getBoundingClientRect();
+  const s = document.createElement('div');
+  s.className = 'shine';
+  const x = (e.clientX || rect.left + rect.width/2) - rect.left;
+  const y = (e.clientY || rect.top + rect.height/2) - rect.top;
+  s.style.left = x + 'px';
+  s.style.top = y + 'px';
+  btn.appendChild(s);
+  setTimeout(() => s.remove(), 400);
+}
+
+function updateLevel() {
+  const thresholds = [0, 100, 500, 2000, 8000, 25000, 100000, 500000, 2000000, 10000000];
+  for (let i = thresholds.length - 1; i >= 0; i--) {
+    if (state.coins >= thresholds[i]) {
+      if (state.level !== i + 1) {
+        state.level = i + 1;
+        showToast('🎉 Level ' + state.level + '!');
+      }
+      break;
+    }
+  }
+}
+
+function buyUpgrade(idx) {
+  const upg = UPGRADES[idx];
+  const cost = getUpgradeCost(upg);
+  if (state.coins < cost) {
+    showToast('💰 Yetarli coin yo\'q!');
+    return;
+  }
+  state.coins -= cost;
+  state.upgrades[upg.id]++;
+  upg.effect();
+  showToast('✅ ' + upg.name + ' kuchaytildi!');
+  updateUI();
+  renderUpgrades();
+}
+
+function prestige() {
+  if (state.coins < 1000000) return;
+  state.prestige++;
+  state.coins = 0;
+  state.totalTaps = 0;
+  state.tapPower = 1 + state.prestige * 2;
+  state.energy = state.maxEnergy;
+  state.level = 1;
+  state.upgrades = { tapPower: 0, energy: 0, regen: 0, multiplier: 0 };
+  state.maxEnergy = 500;
+  state.energyRegen = 1;
+  showToast('🔥 Prestige ' + state.prestige + '! Multiplayer: x' + (1 + state.prestige * 0.5).toFixed(1));
+  updateUI();
+  renderUpgrades();
+}
+
+function renderUpgrades() {
+  const grid = document.getElementById('upgradesGrid');
+  grid.innerHTML = '';
+  UPGRADES.forEach((upg, idx) => {
+    const cost = getUpgradeCost(upg);
+    const canAfford = state.coins >= cost;
+    const level = state.upgrades[upg.id];
+    grid.innerHTML += `
+      <div class="upgrade-card ${canAfford ? '' : 'cannot-afford'}" onclick="buyUpgrade(${idx})">
+        <div class="upg-top">
+          <span class="upg-icon">${upg.icon}</span>
+          <span class="upg-level">Lv.${level}</span>
+        </div>
+        <div class="upg-name">${upg.name}</div>
+        <div class="upg-desc">${upg.desc}</div>
+        <div class="upg-cost">🪙 ${formatNum(cost)}</div>
+      </div>
+    `;
+  });
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function updateUI() {
+  document.getElementById('coins').textContent = formatNum(state.coins);
+  document.getElementById('level').textContent = state.level;
+  document.getElementById('prestige').textContent = state.prestige;
+  document.getElementById('totalTaps').textContent = formatNum(state.totalTaps);
+  document.getElementById('statPerTap').textContent = state.tapPower;
+  document.getElementById('statMaxEnergy').textContent = state.maxEnergy;
+  document.getElementById('perTap').textContent = '+' + state.tapPower + ' per tap';
+
+  const pct = (state.energy / state.maxEnergy) * 100;
+  document.getElementById('energyFill').style.width = pct + '%';
+  document.getElementById('energyText').textContent = Math.floor(state.energy) + ' / ' + state.maxEnergy;
+
+  const prestigeBtn = document.getElementById('prestigeBtn');
+  prestigeBtn.disabled = state.coins < 1000000;
+  document.getElementById('prestigeReq').textContent = 
+    state.coins >= 1000000 ? '✅ TAYYOR!' : '(' + formatNum(1000000 - state.coins) + ' kerak)';
+}
+
+// Energy regeneration
+setInterval(() => {
+  if (state.energy < state.maxEnergy) {
+    state.energy = Math.min(state.maxEnergy, state.energy + state.energyRegen);
+    document.getElementById('energyFill').style.width = (state.energy / state.maxEnergy * 100) + '%';
+    document.getElementById('energyText').textContent = Math.floor(state.energy) + ' / ' + state.maxEnergy;
+  }
+}, 1000);
+
+// Upgrade affordability refresh
+setInterval(() => {
+  document.querySelectorAll('.upgrade-card').forEach((card, idx) => {
+    const cost = getUpgradeCost(UPGRADES[idx]);
+    if (state.coins >= cost) card.classList.remove('cannot-afford');
+    else card.classList.add('cannot-afford');
+  });
+  
+  const prestigeBtn = document.getElementById('prestigeBtn');
+  prestigeBtn.disabled = state.coins < 1000000;
+  document.getElementById('prestigeReq').textContent = 
+    state.coins >= 1000000 ? '✅ TAYYOR!' : '(' + formatNum(1000000 - state.coins) + ' kerak)';
+}, 500);
+
+// Init
+renderUpgrades();
+updateUI();
+</script>
+</body>
+</html>
